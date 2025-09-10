@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card stack">
+  <div>
+    <h1>Upload & Extract</h1>
+    <p class="muted small">Supported: {{ supported|join(', ') }}</p>
+  </div>
+
+  {% if error %}
+    <div class="alert">{{ error }}</div>
+  {% endif %}
+
+  <form class="stack" method="post" action="/extract" enctype="multipart/form-data">
+    <input class="input" type="file" name="file" accept=".pdf,.docx,.txt" required>
+    <div class="row gap">
+      <button class="btn primary" type="submit">Extract Text</button>
+    </div>
+  </form>
+
+  {% if filename %}
+    <div class="muted small">Detected: .{{ ext }} — {{ filename }}</div>
+  {% endif %}
+
+  <form class="stack" method="post" action="/download-txt">
+    <label class="small">Extracted Text</label>
+    <textarea class="textarea" name="text" rows="14">{{ text or '' }}</textarea>
+    <input type="hidden" name="filename" value="{{ filename or 'extracted.txt' }}">
+    <div class="row between">
+      <span class="muted small">Tip: Use the Translator page to work paragraph-by-paragraph.</span>
+      <button class="btn ghost" type="submit" {% if not text %}disabled{% endif %}>Download .txt</button>
+    </div>
+  </form>
+
+  {% if paragraphs %}
+  <details>
+    <summary>Preview paragraphs ({{ paragraphs|length }})</summary>
+    <ol class="stack">
+      {% for p in paragraphs %}<li class="para">{{ p }}</li>{% endfor %}
+    </ol>
+  </details>
+  {% endif %}
+
+  <div class="row end">
+    <a class="btn primary" href="/translate">Open Translator →</a>
+  </div>
+</section>
+{% endblock %}

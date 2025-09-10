@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title or "File → Text & Translator" }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <header class="header">
+    <div class="container row between">
+      <a class="brand" href="/">File → Text</a>
+      <nav class="row gap">
+        <a class="btn ghost" href="/">Upload</a>
+        <a class="btn primary" href="/translate">Translator</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="container muted small">
+    Minimal Flask demo • Light/Dark aware
+  </footer>
+</body>
+</html>

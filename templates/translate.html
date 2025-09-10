@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="stack">
+  <div class="card stack">
+    <h1>Translator</h1>
+    <p class="muted small">Paste or edit your text, then split into paragraphs below.</p>
+    <form method="post" class="stack">
+      <label class="small">Source Text (editable)</label>
+      <textarea class="textarea" name="source" rows="10">{{ source or '' }}</textarea>
+      <div class="row end"><button class="btn primary" type="submit">Split ↴</button></div>
+    </form>
+  </div>
+
+  {% if paragraphs %}
+  <form class="card stack" id="translate-form" onsubmit="return submitTranslations(event)">
+    <div class="row between">
+      <h2>Paragraphs ({{ paragraphs|length }})</h2>
+      <button class="btn primary" type="submit">Submit JSON</button>
+    </div>
+
+    <ol class="stack">
+      {% for p in paragraphs %}
+      <li class="tile">
+        <p class="muted pre">{{ p }}</p>
+        <textarea class="input" name="tgt_{{
+          loop.index0 }}" rows="4" placeholder="Type translation…"></textarea>
+        <label class="row gap small"><input type="checkbox" name="done_{{ loop.index0 }}"> Done</label>
+        <input type="hidden" name="src_{{ loop.index0 }}" value="{{ p }}">
+      </li>
+      {% endfor %}
+    </ol>
+  </form>
+
+  <div id="json-output" class="card stack" hidden>
+    <h3>API Response</h3>
+    <pre class="pre" id="resp-pre"></pre>
+  </div>
+  {% endif %}
+</section>
+
+<script>
+async function submitTranslations(e) {
+  e.preventDefault();
+  const form = e.target;
+  const items = [];
+  let i = 0;
+  while (true) {
+    const src = form.querySelector(`[name="src_${i}"]`);
+    if (!src) break;
+    const tgtEl = form.querySelector(`[name="tgt_${i}"]`);
+    const doneEl = form.querySelector(`[name="done_${i}"]`);
+    items.push({ src: src.value, tgt: tgtEl?.value || "", done: !!doneEl?.checked });
+    i++;
+  }
+  const payload = { paragraphs: items, meta: { client: "flask-demo" } };
+  const res = await fetch("/api/translate", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json();
+  document.getElementById("json-output").hidden = false;
+  document.getElementById("resp-pre").textContent = JSON.stringify(data, null, 2);
+}
+</script>
+{% endblock %}
