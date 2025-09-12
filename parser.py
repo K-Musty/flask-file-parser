@@ -8,6 +8,7 @@ def detect_ext(filename: str) -> str:
     name = filename.lower()
     return name.split(".")[-1] if "." in name else ""
 
+
 def extract_text_from_pdf(file_bytes: bytes) -> str:
     import fitz  # PyMuPDF
     text_parts = []
@@ -41,6 +42,7 @@ def extract_any(filename: str, file_bytes: bytes) -> Tuple[str, str]:
         text = extract_text_from_txt(file_bytes)
 
     return ext, text
+
 
 def split_into_paragraphs(src: str) -> list[str]:
     norm = src.replace("\r\n", "\n").strip()
